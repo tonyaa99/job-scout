@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Job Scout{% endblock %}</title>
+  <link rel="icon" href="/static/favicon.ico">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Job Scout</a>
+    <nav class="tabs">
+      <a href="/" class="{{ 'active' if active == 'new' }}">New <span class="count" data-count="new">{{ counts.new }}</span></a>
+      <a href="/applied" class="{{ 'active' if active == 'applied' }}">Applied <span class="count" data-count="applied">{{ counts.applied }}</span></a>
+      <a href="/hidden" class="{{ 'active' if active == 'not_interested' }}">Not interested <span class="count" data-count="not_interested">{{ counts.not_interested }}</span></a>
+      <a href="/settings" class="{{ 'active' if active == 'settings' }}">Settings</a>
+      <a href="/jobs/add" class="add-link">+ Add job</a>
+    </nav>
+    <div class="scanbox">
+      <span id="scan-status" class="muted" data-running="{{ 'true' if scan.running else 'false' }}">
+        {% if scan.running %}Scanning…{% else %}Last scan: {{ last_scan.finished_at|datetime if last_scan else 'never' }}{% endif %}
+      </span>
+      <button id="refresh-btn" class="btn btn-small" {{ 'disabled' if scan.running }}>↻ Refresh now</button>
+    </div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

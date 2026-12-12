@@ -1,0 +1,24 @@
+google - https://www.google.com/about/careers/applications/jobs/results/?category=DATA_CENTER_OPERATIONS&category=DEVELOPER_RELATIONS&category=HARDWARE_ENGINEERING&category=INFORMATION_TECHNOLOGY&category=MANUFACTURING_SUPPLY_CHAIN&category=NETWORK_ENGINEERING&category=PRODUCT_MANAGEMENT&category=PROGRAM_MANAGEMENT&category=SOFTWARE_ENGINEERING&category=TECHNICAL_INFRASTRUCTURE_ENGINEERING&category=TECHNICAL_SOLUTIONS&category=TECHNICAL_WRITING&category=USER_EXPERIENCE&employment_type=FULL_TIME&employment_type=PART_TIME&employment_type=TEMPORARY&jex=ENTRY_LEVEL&location=Israel&degree=BACHELORS
+
+amazon - https://amazon.jobs/content/en/teams/annapurna-labs?country%5B%5D=IL&cmpid=SA_GOAG200485C&employment-type%5B%5D=Intern&employment-type%5B%5D=Part+time
+
+marvell - https://marvell.wd1.myworkdayjobs.com/MarvellCareers?Country=084562884af243748dad7c84c304d89a
+
+intel - https://intel.wd1.myworkdayjobs.com/External?locations=1e4a4eb3adf101aaeda8a474bf818ecd&locations=1e4a4eb3adf1013563ba9174bf817fcd
+
+asteralabs - xhttps://www.asteralabs.com/careers/#greenhouse-listings
+
+nvidia - https://jobs.nvidia.com/careers?start=0&location=israel&pid=893395133474&sort_by=distance&filter_include_remote=1&filter_include_relocation=0
+
+Qalcom - https://careers.qualcomm.com/careers?start=0&location=israel&pid=446720933472&sort_by=distance&filter_include_remote=0&filter_include_relocation=0
+
+Altera Labs - https://altera.wd1.myworkdayjobs.com/Altera?locations=7a5690ab19831000af4c64f9efec0000
+
+Microsoft - https://apply.careers.microsoft.com/careers?hl=en&start=0&location=Israel&pid=1970393557008690&sort_by=distance&filter_include_remote=1&filter_include_relocation=0
+
+brodcom - https://broadcom.wd1.myworkdayjobs.com/External_Career
+
+elbit - https://elbitsystemscareer.com/jobs/?expertise=6
+
+appel - https://jobs.apple.com/en-il/search?search=student&sort=relevance&location=israel-ISR
+

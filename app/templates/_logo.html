@@ -1,0 +1,6 @@
+{% set src = logo_url(company_name) %}
+{% if src %}
+  <img class="logo {{ logo_class|default('') }}" src="{{ src }}" alt="{{ company_name }} logo" loading="lazy">
+{% else %}
+  <div class="logo logo-fallback {{ logo_class|default('') }}" aria-hidden="true">{{ company_name|initials }}</div>
+{% endif %}

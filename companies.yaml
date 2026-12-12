@@ -1,0 +1,100 @@
+# Companies to scan for student / intern positions (from "work sites url.txt").
+#
+# Each entry needs:
+#   name: shown in the site
+#   url:  the careers page / search link. The job system is detected automatically.
+# Optional:
+#   website: company domain, used to fetch the logo
+#   keyword_filter: false -> keep every job from this link (the link itself is already
+#                            filtered to student/entry-level jobs), still Israel-only
+#   ats: manual        -> the site blocks automated access; shown as a link to check yourself
+#   enabled: false     -> skip this company without deleting it
+
+companies:
+  - name: Google
+    # Your original link (Bachelor's + full/part-time/temporary) excluded internships and showed 0 jobs.
+    # This shows all entry-level Google jobs in Israel, including internships and student roles.
+    url: https://www.google.com/about/careers/applications/jobs/results/?jex=ENTRY_LEVEL&location=Israel
+    website: google.com
+    keyword_filter: false   # the link already selects entry-level jobs in Israel
+
+  - name: Amazon
+    url: https://amazon.jobs/content/en/teams/annapurna-labs?country%5B%5D=IL&employment-type%5B%5D=Intern&employment-type%5B%5D=Part+time
+    website: amazon.com
+
+  - name: Marvell
+    url: https://marvell.wd1.myworkdayjobs.com/MarvellCareers?Country=084562884af243748dad7c84c304d89a
+    website: marvell.com
+
+  - name: Intel
+    url: https://intel.wd1.myworkdayjobs.com/External?locations=1e4a4eb3adf101aaeda8a474bf818ecd&locations=1e4a4eb3adf1013563ba9174bf817fcd
+    website: intel.com
+
+  - name: Astera Labs
+    url: https://job-boards.greenhouse.io/asteralabs
+    website: asteralabs.com
+
+  - name: NVIDIA
+    # Your link (jobs.nvidia.com) shows the same jobs as NVIDIA's Workday board, which can be read automatically.
+    url: https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite
+    website: nvidia.com
+
+  - name: Altera
+    url: https://altera.wd1.myworkdayjobs.com/Altera?locations=7a5690ab19831000af4c64f9efec0000
+    website: altera.com
+
+  - name: Broadcom
+    url: https://broadcom.wd1.myworkdayjobs.com/External_Career?locations=2314daa817fc016cb4c254532e010de8
+    website: broadcom.com
+
+  - name: Elbit Systems
+    url: https://elbitsystemscareer.com/jobs/?expertise=6
+    website: elbitsystems.com
+    keyword_filter: false   # expertise=6 is Elbit's "Students" category
+
+  - name: Apple
+    url: https://jobs.apple.com/en-il/search?search=student&sort=relevance&location=israel-ISR
+    website: apple.com
+
+  - name: KLA
+    url: https://kla.wd1.myworkdayjobs.com/Search?Country=084562884af243748dad7c84c304d89a&timeType=af2f3cf19b6201e05a17b08c18175700
+    website: kla.com
+
+  - name: Applied Materials
+    url: https://amat.wd1.myworkdayjobs.com/External
+    website: appliedmaterials.com
+
+  - name: Flex
+    url: https://flextronics.wd1.myworkdayjobs.com/Careers?source=Flex_Career_Site&primaryLocation=5cef661d1284016a079f99d71f537be9&primaryLocation=a92f97387254015bc9873422a453141b
+    website: flex.com
+
+
+  - name: Infineon
+    url: https://jobs.infineon.com/careers?start=0&location=israel&pid=563808971892594&sort_by=distance&filter_include_remote=0&filter_include_relocation=0
+    website: infineon.com
+
+  - name: arm
+    url: https://careers.arm.com/location/israel-jobs/33099/294640/2
+    website: https://www.arm.com
+    ats: html
+    selectors:
+      item: "li.job-card"
+      title: "a.job-card__title"
+      link: "a.job-card__title"
+      location: ".location"
+
+  - name: Qualcomm
+    url: https://careers.qualcomm.com/careers?start=0&location=israel&pid=446720933472&sort_by=distance&filter_include_remote=0&filter_include_relocation=0
+    website: qualcomm.com
+    ats: manual
+
+  - name: Tower Semiconductor
+    # Main site is in Migdal HaEmek. The careers site blocks automated access.
+    url: https://careers.towersemi.com/
+    website: towersemi.com
+    ats: manual
+
+  - name: Microsoft
+    url: https://apply.careers.microsoft.com/careers?hl=en&start=0&location=Israel&pid=1970393557008690&sort_by=distance&filter_include_remote=1&filter_include_relocation=0
+    website: microsoft.com
+    ats: manual

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add a job' if mode == 'add' else 'Edit job' }} · Job Scout{% endblock %}
+{% block content %}
+<a class="back" href="{{ '/job/%d' % job.id if job else 'javascript:history.back()' }}">← Back</a>
+<div class="job-detail">
+  <h1>{{ 'Add a job manually' if mode == 'add' else 'Edit job' }}</h1>
+  <p class="muted">
+    {% if mode == 'add' %}For jobs the site didn't find, e.g. ones you applied to through a friend, LinkedIn or a career fair.
+    Only the company and title are required.{% else %}Changes are saved to this job only.{% endif %}
+  </p>
+
+  {% if error %}
+    <div class="notice err">{{ error }}{% if dup_id %} <a href="/job/{{ dup_id }}">Open the existing job →</a>{% endif %}</div>
+  {% endif %}
+
+  <form method="post" class="job-form" action="{{ '/jobs/add' if mode == 'add' else '/job/%d/edit' % job.id }}">
+    <label><span>Company <span class="req">*</span></span>
+      <input type="text" name="company" value="{{ values.company }}" list="company-names" required dir="auto" autocomplete="off">
+      <datalist id="company-names">{% for n in company_names %}<option value="{{ n }}">{% endfor %}</datalist>
+    </label>
+    <label><span>Company website <span class="muted">(optional, for the logo)</span></span>
+      <input type="text" name="website" value="{{ values.website }}" placeholder="e.g. google.com">
+    </label>
+
+    <label class="wide"><span>Job title <span class="req">*</span></span>
+      <input type="text" name="title" value="{{ values.title }}" required dir="auto">
+    </label>
+
+    <label>Job ID
+      <input type="text" name="external_id" value="{{ values.external_id }}" placeholder="optional">
+    </label>
+    <label>Location
+      <input type="text" name="location" value="{{ values.location }}" placeholder="e.g. Haifa, Israel" dir="auto">
+    </label>
+
+    <label>Published date
+      <input type="date" name="posted_at" value="{{ values.posted_at }}">
+    </label>
+    <label>Link to the job posting
+      <input type="url" name="apply_url" value="{{ values.apply_url }}" placeholder="https://…">
+    </label>
+
+    <label class="wide">Job description
+      <textarea name="description" rows="6" dir="auto" placeholder="Paste the description here (optional)">{{ values.description }}</textarea>
+    </label>
+
+    {% if mode == 'add' %}
+    <fieldset>
+      <legend>Status</legend>
+      <div class="radio-row wide" style="grid-column: 1 / -1">
+        <label class="radio-row"><input type="radio" name="status" value="applied" {{ 'checked' if values.status != 'new' }}> I already applied</label>
+        <label class="radio-row"><input type="radio" name="status" value="new" {{ 'checked' if values.status == 'new' }}> Haven't applied yet (put it in New)</label>
+      </div>
+      <label data-applied-only>Applied on
+        <input type="date" name="applied_on" value="{{ values.applied_on or today }}">
+      </label>
+      <label data-applied-only>Stage
+        <select name="progress">
+          {% for key, label in PROGRESS.items() %}<option value="{{ key }}" {{ 'selected' if values.progress == key }}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <span></span>
+      <label class="wide" style="grid-column: 1 / -1"><span>First note <span class="muted">(optional)</span></span>
+        <div class="note-fields">
+          <select name="note_kind">
+            {% for key, label in NOTE_KINDS.items() %}<option value="{{ key }}" {{ 'selected' if values.note_kind == key }}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <textarea name="note_body" rows="3" dir="auto" placeholder="e.g. Applied through a referral from Shery, 2 interviews so far…">{{ values.note_body }}</textarea>
+      </label>
+    </fieldset>
+    {% elif job and job.status == 'applied' %}
+    <label>Applied on
+      <input type="date" name="applied_on" value="{{ values.applied_on }}">
+    </label>
+    {% endif %}
+
+    <div class="form-actions">
+      <button class="btn btn-primary">{{ 'Add job' if mode == 'add' else 'Save changes' }}</button>
+      <a class="btn btn-ghost" href="{{ '/job/%d' % job.id if job else '/applied' }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

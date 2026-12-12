@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Settings · Job Scout{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+{% if saved %}<div class="notice ok">Saved {{ saved }}. Click “Refresh now” to rescan with the new settings.</div>{% endif %}
+{% if error %}<div class="notice err">Not saved — the YAML is invalid: {{ error }}</div>{% endif %}
+
+<section class="panel">
+  <h2>Last scan</h2>
+  {% if last_scan %}
+    <p class="muted">Finished {{ last_scan.finished_at|datetime }}</p>
+    <table class="scan-table">
+      <thead><tr><th>Company</th><th>Job system</th><th>All postings</th><th>Matched</th><th>New</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for r in last_scan.summary %}
+        <tr class="{{ 'row-err' if r.error }}">
+          <td>{{ r.company }}</td><td>{{ r.ats }}</td><td>{{ r.total }}</td><td>{{ r.matched }}</td><td>{{ r.new }}</td>
+          <td>{% if r.error %}<span class="err-text">⚠ {{ r.error }}</span>{% elif r.note %}<span class="muted">{{ r.note }}</span>{% else %}✓ OK{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted">No companies were scanned.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No scan has run yet.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Keywords</h2>
+  <form method="post" action="/settings/keywords" class="kw-form">
+    <label>Keep postings whose title contains any of (one per line)
+      <textarea name="include" rows="10" dir="auto">{{ kw.include|join('\n') }}</textarea>
+    </label>
+    <label>…unless the title contains any of
+      <textarea name="exclude" rows="10" dir="auto">{{ kw.exclude|join('\n') }}</textarea>
+    </label>
+    <label class="wide">Only keep jobs whose location contains one of (one per line; leave empty for all locations)
+      <textarea name="locations" rows="6" dir="auto">{{ kw.locations|join('\n') }}</textarea>
+    </label>
+    <label class="check"><input type="checkbox" name="search_description" value="1" {{ 'checked' if kw.search_description }}>
+      Also search job descriptions (finds more, but with more false matches)</label>
+    <button class="btn btn-primary">Save keywords</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Companies ({{ companies|length }})</h2>
+  <p class="muted">Each company needs a <code>name</code> and the <code>url</code> of its careers page. The job system (Comeet, Greenhouse, Lever, Workday, SmartRecruiters) is detected automatically.
+    Optional: <code>website</code> (for the logo), <code>logo</code> (image URL), <code>enabled: false</code>.</p>
+  <form method="post" action="/settings/companies">
+    <textarea name="companies_text" rows="18" class="code" spellcheck="false">{{ companies_text }}</textarea>
+    <button class="btn btn-primary">Save companies</button>
+  </form>
+</section>
+{% endblock %}

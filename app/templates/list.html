@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ view.title }} · Job Scout{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ view.title }}</h1>
+  <form class="filters" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ 'Search title, company, notes…' if status == 'applied' else 'Search title, location, ID…' }}" dir="auto">
+    <select name="company" onchange="this.form.submit()">
+      <option value="">All companies</option>
+      {% for c in companies %}
+        <option value="{{ c }}" {{ 'selected' if c == company }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    {% if status == 'applied' %}
+    <select name="progress" onchange="this.form.submit()">
+      <option value="">All stages</option>
+      {% for key, label in PROGRESS.items() %}
+        {% if progress_counts.get(key) %}<option value="{{ key }}" {{ 'selected' if key == progress }}>{{ label }} ({{ progress_counts[key] }})</option>{% endif %}
+      {% endfor %}
+    </select>
+    {% endif %}
+    {% if status == 'new' %}
+    <label class="toggle" title="Jobs that were removed from the company's website">
+      <input type="checkbox" name="expired" value="1" {{ 'checked' if show_expired }} onchange="this.form.submit()">
+      Show expired ({{ expired_total }})
+    </label>
+    {% endif %}
+    {% if q or company or progress %}<a class="btn btn-small btn-ghost" href="{{ view.path }}">Clear</a>{% endif %}
+  </form>
+  <a class="btn btn-primary btn-small" href="/jobs/add?status={{ 'new' if status == 'new' else 'applied' }}">+ Add job manually</a>
+</div>
+
+{% if not has_companies and status == 'new' %}
+  <div class="notice">
+    No companies configured yet. Add them in <a href="/settings">Settings</a> (or edit <code>companies.yaml</code>).
+  </div>
+{% endif %}
+
+{% if manual %}
+  <div class="notice manual">
+    <b>Check these yourself:</b> their careers sites block automated scanning.
+    {% for c in manual %}<a class="btn btn-small" href="{{ c.url }}" target="_blank" rel="noopener">{{ c.name }} ↗</a>{% endfor %}
+  </div>
+{% endif %}
+
+{% if status in ('new', 'not_interested') and show_expired and expired_total %}
+  <div class="notice expired-bar">
+    <span>{{ expired_total }} job{{ 's' if expired_total != 1 }} here {{ 'were' if expired_total != 1 else 'was' }} removed from the company's website.</span>
+    <button class="btn btn-small danger-text" data-delete-expired="{{ status }}" data-count="{{ expired_total }}">🗑 Delete all expired ({{ expired_total }})</button>
+  </div>
+{% endif %}
+
+<ul class="job-list" data-view="{{ status }}">
+  {% for job in jobs %}
+  <li class="job-card {{ 'inactive' if not job.is_active }}" data-job="{{ job.id }}" data-view="{{ status }}">
+    {% set company_name = job.company %}{% include "_logo.html" %}
+    <div class="job-main">
+      <a class="job-link" href="/job/{{ job.id }}">
+        <div class="job-title" dir="auto">
+          {{ job.title }}
+          {% if status == 'new' and job.first_seen_at > prev_visit %}<span class="badge badge-new">NEW</span>{% endif %}
+          {% if job.is_manual %}<span class="badge badge-manual" title="You added this job yourself">Added by you</span>
+          {% elif not job.is_active %}<span class="badge badge-expired" title="No longer listed on the company site">Expired</span>{% endif %}
+        </div>
+        <div class="job-meta">
+          <span class="company">{{ job.company }}</span>
+          {% if job.location %}<span dir="auto">📍 {{ job.location }}</span>{% endif %}
+          {% if job.external_id and not job.external_id.startswith('manual-') %}<span title="Job ID">#{{ job.external_id }}</span>{% endif %}
+          {% if job.posted_at %}<span title="Published / last updated">🗓 {{ job.posted_at|date }}</span>{% endif %}
+          {% if status == 'applied' %}<span class="applied-on">Applied {{ job.status_changed_at|date }}</span>{% endif %}
+        </div>
+      </a>
+      {% if status == 'applied' %}
+      <div class="tracking-line">
+        <select class="stage stage-inline stage-{{ job.progress }}" data-progress-job="{{ job.id }}" aria-label="Application stage">
+          {% for key, label in PROGRESS.items() %}
+            <option value="{{ key }}" {{ 'selected' if job.progress == key }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <a class="note-snippet" href="/job/{{ job.id }}#notes" dir="auto">
+          {% if job.note_count %}📝 {{ job.note_count }} · {{ job.last_note|truncate(110) }}{% else %}+ Add a note{% endif %}
+        </a>
+      </div>
+      {% endif %}
+    </div>
+    <div class="job-actions">
+      {% if status != 'applied' %}
+        <button class="btn btn-small btn-ok" data-status="applied" data-job="{{ job.id }}" title="Mark as applied">Applied ✓</button>
+      {% endif %}
+      {% if status != 'not_interested' %}
+        <button class="btn btn-small btn-ghost" data-status="not_interested" data-job="{{ job.id }}" title="Not interested">Not interested ✕</button>
+      {% endif %}
+      {% if status != 'new' %}
+        <button class="btn btn-small btn-ghost" data-status="new" data-job="{{ job.id }}" title="Move back to New">↺ Back to New</button>
+      {% endif %}
+      {% if not job.is_active or job.is_manual %}
+        <button class="btn btn-small btn-ghost danger-text" data-delete-job="{{ job.id }}"
+                data-applied="{{ '1' if status == 'applied' else '0' }}" data-notes="{{ job.note_count }}"
+                data-title="{{ job.title }} — {{ job.company }}" title="Delete this job">🗑 Delete</button>
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+<p class="empty muted" {{ 'hidden' if jobs }}>{{ view.empty }}</p>
+{% endblock %}

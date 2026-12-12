@@ -1,0 +1,72 @@
+# Postings whose TITLE matches any 'include' word are kept,
+# unless the title also matches an 'exclude' word.
+# English words match whole words; Hebrew words match anywhere in the text.
+# search_description: also look for include-words in the job description.
+# locations: if not empty, a job's location must contain one of these
+#            (jobs with no location listed are always kept).
+include:
+- student
+- students
+- intern
+- interns
+- internship
+- internships
+- junior
+- graduate
+- graduates
+- new grad
+- entry level
+- סטודנט
+- מתמחה
+- התמחות
+exclude:
+- senior
+- principal
+- director
+- team lead
+search_description: false
+locations:
+- Israel
+- ISR
+- ישראל
+- Tel Aviv
+- תל אביב
+- Herzliya
+- הרצליה
+- Haifa
+- חיפה
+- Jerusalem
+- ירושלים
+- Petah Tikva
+- Petach Tikva
+- פתח תקווה
+- Ra'anana
+- Raanana
+- רעננה
+- Yokneam
+- יקנעם
+- Netanya
+- נתניה
+- Ramat Gan
+- רמת גן
+- Hod Hasharon
+- הוד השרון
+- Kfar Saba
+- כפר סבא
+- Rehovot
+- רחובות
+- Beer Sheva
+- Be'er Sheva
+- באר שבע
+- Caesarea
+- קיסריה
+- Airport City
+- Or Yehuda
+- Rosh HaAyin
+- Modiin
+- Kiryat Gat
+- Rishon LeZion
+- Holon
+- Bnei Brak
+- Givatayim
+- Matam

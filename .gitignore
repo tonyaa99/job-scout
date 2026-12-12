@@ -1,0 +1,13 @@
+# Python / venv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Personal job history (SQLite) - never commit
+data/
+*.db
+*.db-journal
+
+# Local Claude Code settings
+.claude/settings.local.json

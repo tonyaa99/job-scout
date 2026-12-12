@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} · {{ job.company }}{% endblock %}
+{% block content %}
+<a class="back" href="javascript:history.back()">← Back</a>
+<article class="job-detail" data-job="{{ job.id }}">
+  <header class="detail-head">
+    {% set company_name = job.company %}{% set logo_class = 'logo-lg' %}{% include "_logo.html" %}
+    <div>
+      <h1 dir="auto">{{ job.title }}</h1>
+      <div class="company">{{ job.company }}</div>
+    </div>
+  </header>
+
+  <dl class="meta-grid">
+    <div><dt>Job ID</dt><dd>{{ '—' if job.external_id.startswith('manual-') else job.external_id }}</dd></div>
+    <div><dt>Location</dt><dd dir="auto">{{ job.location or '—' }}</dd></div>
+    <div><dt>Published / updated</dt><dd>{{ job.posted_at|date or '—' }}</dd></div>
+    <div><dt>First seen here</dt><dd>{{ job.first_seen_at|date }}</dd></div>
+    <div><dt>Status</dt><dd id="status-label">
+      {{ {'new': 'New', 'applied': 'Applied', 'not_interested': 'Not interested'}[job.status] }}
+      {% if job.status == 'applied' %}({{ job.status_changed_at|date }}){% endif %}
+    </dd></div>
+    {% if job.is_manual %}<div><dt>Source</dt><dd><span class="badge badge-manual">Added by you</span></dd></div>
+    {% elif not job.is_active %}<div><dt>Listing</dt><dd><span class="badge badge-expired">No longer listed</span></dd></div>{% endif %}
+  </dl>
+
+  <div class="detail-actions">
+    {% if job.apply_url %}
+      <a class="btn btn-primary btn-lg" href="{{ job.apply_url }}" target="_blank" rel="noopener">Apply on the company site →</a>
+    {% endif %}
+    <button class="btn btn-ok" data-status="applied" data-job="{{ job.id }}" {{ 'disabled' if job.status == 'applied' }}>Mark applied ✓</button>
+    <button class="btn btn-ghost" data-status="not_interested" data-job="{{ job.id }}" {{ 'disabled' if job.status == 'not_interested' }}>Not interested ✕</button>
+    <button class="btn btn-ghost" data-status="new" data-job="{{ job.id }}" {{ 'disabled' if job.status == 'new' }}>↺ Back to New</button>
+    {% if job.is_manual %}<a class="btn btn-ghost" href="/job/{{ job.id }}/edit">✎ Edit job</a>{% endif %}
+    {% if job.is_manual or not job.is_active %}
+      <button class="btn btn-ghost danger-text" data-delete-job="{{ job.id }}"
+              data-applied="{{ '1' if job.status == 'applied' else '0' }}" data-notes="{{ notes|length }}"
+              data-title="{{ job.title }} — {{ job.company }}">🗑 Delete</button>
+    {% endif %}
+  </div>
+
+  <section class="tracking" id="tracking">
+    <div class="tracking-head">
+      <h2>My application</h2>
+      <form method="post" action="/job/{{ job.id }}/progress" class="stage-form">
+        <label for="progress">Stage</label>
+        <select id="progress" name="progress" onchange="this.form.submit()"
+                class="stage stage-{{ job.progress if job.status == 'applied' else 'none' }}">
+          {% if job.status != 'applied' %}<option value="" selected disabled>Not applied yet</option>{% endif %}
+          {% for key, label in PROGRESS.items() %}
+            <option value="{{ key }}" {{ 'selected' if job.status == 'applied' and job.progress == key }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <noscript><button class="btn btn-small">Save</button></noscript>
+      </form>
+    </div>
+    {% if job.status != 'applied' %}<p class="muted small">Choosing a stage also moves this job to <b>Applied</b>.</p>{% endif %}
+
+    <form method="post" action="/job/{{ job.id }}/notes" class="note-form" id="notes">
+      <div class="note-fields">
+        <label>Type
+          <select name="kind">
+            {% for key, label in NOTE_KINDS.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Interview #
+          <input type="number" name="interview_no" min="1" max="20" placeholder="—">
+        </label>
+        <label>Date
+          <input type="date" name="note_date" value="{{ today }}">
+        </label>
+      </div>
+      <textarea name="body" rows="4" dir="auto" required
+        placeholder="How it went, who you talked to, questions you were asked, whether you passed, what's next…"></textarea>
+      <button class="btn btn-primary">Add note</button>
+    </form>
+
+    {% if notes %}
+    <ol class="notes">
+      {% for n in notes %}
+      <li class="note note-{{ n.kind }}" id="note-{{ n.id }}">
+        <div class="note-head">
+          <span class="note-kind">{{ NOTE_KINDS.get(n.kind, 'Note') }}</span>
+          {% if n.interview_no %}<span class="badge badge-interview">Interview #{{ n.interview_no }}</span>{% endif %}
+          <span class="muted">{{ n.note_date|date }}</span>
+          {% if n.updated_at %}<span class="muted small">(edited)</span>{% endif %}
+          <span class="note-actions">
+            <button type="button" class="link-btn" data-edit-note="{{ n.id }}">Edit</button>
+            <form method="post" action="/notes/{{ n.id }}/delete" onsubmit="return confirm('Delete this note?')">
+              <button class="link-btn danger">Delete</button>
+            </form>
+          </span>
+        </div>
+        <div class="note-body" dir="auto">{{ n.body }}</div>
+        <form method="post" action="/notes/{{ n.id }}/edit" class="note-form note-edit" hidden>
+          <div class="note-fields">
+            <label>Type
+              <select name="kind">
+                {% for key, label in NOTE_KINDS.items() %}<option value="{{ key }}" {{ 'selected' if n.kind == key }}>{{ label }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Interview #
+              <input type="number" name="interview_no" min="1" max="20" value="{{ n.interview_no or '' }}" placeholder="—">
+            </label>
+            <label>Date
+              <input type="date" name="note_date" value="{{ n.note_date }}">
+            </label>
+          </div>
+          <textarea name="body" rows="4" dir="auto" required>{{ n.body }}</textarea>
+          <div class="row-gap">
+            <button class="btn btn-primary btn-small">Save</button>
+            <button type="button" class="btn btn-ghost btn-small" data-cancel-edit>Cancel</button>
+          </div>
+        </form>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+      <p class="muted small">No notes yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="description" dir="auto">
+    {% if job.description_html %}
+      {{ job.description_html|safe }}
+    {% else %}
+      <p class="muted">No description was available from the company's job system. Use the Apply link above to read it on the company site.</p>
+    {% endif %}
+  </section>
+
+  {% if job.apply_url %}
+  <div class="detail-actions bottom">
+    <a class="btn btn-primary btn-lg" href="{{ job.apply_url }}" target="_blank" rel="noopener">Apply on the company site →</a>
+  </div>
+  {% endif %}
+</article>
+{% endblock %}
